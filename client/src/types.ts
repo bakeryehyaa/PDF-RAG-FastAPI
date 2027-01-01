@@ -33,4 +33,13 @@ export interface ChatMessage {
   citations: Citation[];
   created_at?: string;
   streaming?: boolean;
+  stopped?: boolean;
+}
+
+export type ThemeMode = 'light' | 'dark';
+
+export interface ToastItem {
+  id: string;
+  type: 'success' | 'error' | 'info';
+  message: string;
 }

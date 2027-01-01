@@ -122,6 +122,7 @@ export async function streamChat(
     documentId?: string | null;
   },
   callbacks: StreamChatCallbacks,
+  signal?: AbortSignal,
 ): Promise<void> {
   const response = await fetch(`${API_URL}/api/chat`, {
     method: 'POST',
@@ -130,6 +131,7 @@ export async function streamChat(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok || !response.body) {
