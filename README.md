@@ -4,6 +4,7 @@
 
 *(The repository keeps its original name `PDF-RAG-FastAPI` to preserve Git history from the v1 Python prototype.)*
 
+[![CI](https://github.com/bakeryehyaa/PDF-RAG-FastAPI/actions/workflows/ci.yml/badge.svg)](https://github.com/bakeryehyaa/PDF-RAG-FastAPI/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
