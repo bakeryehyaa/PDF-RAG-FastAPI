@@ -110,7 +110,7 @@ export function Sidebar({
 
   const sidebarContent = (
     <aside
-      className="flex h-full w-[280px] shrink-0 flex-col border-r"
+      className="flex h-full w-[280px] max-w-[85vw] shrink-0 flex-col border-r safe-pt"
       style={{
         backgroundColor: 'var(--bg-sidebar)',
         borderColor: 'var(--border-subtle)',
@@ -435,7 +435,7 @@ export function Sidebar({
                         onClick={() => setConfirmDocId(doc.id)}
                         title="Delete document"
                         aria-label={`Delete ${doc.title}`}
-                        className="ml-1 rounded-md p-1 opacity-0 transition group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                        className="ml-1 rounded-md p-1.5 opacity-70 transition lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         <Trash2 className="h-3.5 w-3.5 hover:text-rose-400" />
@@ -552,7 +552,7 @@ export function Sidebar({
                               onClick={() => setConfirmConvoId(convo.id)}
                               title="Delete conversation"
                               aria-label={`Delete ${convo.title}`}
-                              className="ml-1 rounded-md p-1 opacity-0 transition group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                              className="ml-1 rounded-md p-1.5 opacity-70 transition lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
                               style={{ color: 'var(--text-muted)' }}
                             >
                               <Trash2 className="h-3.5 w-3.5 hover:text-rose-400" />
@@ -571,7 +571,7 @@ export function Sidebar({
 
       {/* Footer user bar */}
       <div
-        className="flex shrink-0 items-center justify-between gap-2 border-t px-3 py-3"
+        className="flex shrink-0 items-center justify-between gap-2 border-t px-3 pt-3 safe-pb"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div className="flex items-center gap-2.5 min-w-0">

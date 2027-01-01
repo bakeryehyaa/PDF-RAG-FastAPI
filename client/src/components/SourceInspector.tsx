@@ -195,10 +195,10 @@ export function SourceInspector({
       />
 
       <aside
-        className={`animate-slide-right fixed inset-y-0 right-0 z-40 flex h-full w-full flex-col border-l lg:static lg:z-auto lg:shrink-0 transition-[width] duration-200 ${
+        className={`animate-slide-right fixed inset-y-0 right-0 z-40 flex h-full w-full flex-col border-l safe-pt lg:static lg:z-auto lg:shrink-0 transition-[width] duration-200 ${
           activeTab === 'pdf'
-            ? 'max-w-[560px] lg:w-[480px]'
-            : 'max-w-[380px] lg:w-[360px]'
+            ? 'sm:max-w-[560px] lg:w-[480px]'
+            : 'sm:max-w-[380px] lg:w-[360px]'
         }`}
         style={{
           backgroundColor: 'var(--bg-sidebar)',
@@ -449,7 +449,19 @@ export function SourceInspector({
               )}
             </div>
 
-            <div className="flex-1 min-h-0 flex items-center justify-center">
+            <div className="flex-1 min-h-0 flex flex-col items-center justify-center">
+              {pdfSrc && (
+                <div
+                  className="sm:hidden w-full border-b px-3.5 py-1.5 text-[11px] text-center"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  Tap <strong>Open</strong> above for full-page PDF scrolling on mobile.
+                </div>
+              )}
               {!previewDocId ? (
                 <p
                   className="px-6 text-center text-xs"

@@ -231,17 +231,17 @@ export function ChatView({
     >
       {/* Top Bar */}
       <header
-        className="flex h-14 shrink-0 items-center justify-between gap-3 border-b px-4 sm:px-6"
+        className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-3 sm:px-6 safe-pt"
         style={{
           backgroundColor: 'var(--bg-app)',
           borderColor: 'var(--border-subtle)',
         }}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="rounded-lg p-1.5 lg:hidden cursor-pointer"
+            className="rounded-lg p-1.5 lg:hidden cursor-pointer shrink-0"
             style={{ color: 'var(--text-secondary)' }}
             aria-label="Open menu"
           >
@@ -249,7 +249,7 @@ export function ChatView({
           </button>
 
           <div
-            className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium min-w-0"
+            className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border px-2.5 sm:px-3 py-1 text-xs font-medium min-w-0"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -262,7 +262,7 @@ export function ChatView({
                   className="h-3.5 w-3.5 shrink-0"
                   style={{ color: 'var(--accent)' }}
                 />
-                <span className="truncate max-w-[180px] sm:max-w-[300px]">
+                <span className="truncate max-w-[130px] sm:max-w-[300px]">
                   {selectedDocument.title}
                 </span>
               </>
@@ -274,18 +274,18 @@ export function ChatView({
                 />
                 <span className="truncate">
                   {hasDocuments
-                    ? `All documents (${readyDocCount})`
-                    : 'No documents indexed'}
+                    ? `All (${readyDocCount})`
+                    : 'No PDFs'}
                 </span>
               </>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          {/* Hybrid vs Semantic search mode toggle */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Hybrid vs Semantic search mode toggle (always accessible on mobile) */}
           <div
-            className="hidden sm:grid grid-cols-2 rounded-lg border p-0.5 text-[11px] font-medium"
+            className="grid grid-cols-2 rounded-lg border p-0.5 text-[10.5px] sm:text-[11px] font-medium"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-subtle)',
@@ -297,7 +297,7 @@ export function ChatView({
               type="button"
               onClick={() => onChangeSearchMode('hybrid')}
               title="Hybrid search: pgvector cosine + PostgreSQL full-text search (RRF)"
-              className="rounded-md px-2 py-1 transition cursor-pointer"
+              className="rounded-md px-1.5 sm:px-2 py-1 transition cursor-pointer"
               style={{
                 backgroundColor:
                   searchMode === 'hybrid' ? 'var(--bg-surface)' : 'transparent',
@@ -313,7 +313,7 @@ export function ChatView({
               type="button"
               onClick={() => onChangeSearchMode('semantic')}
               title="Semantic search: pgvector cosine similarity only"
-              className="rounded-md px-2 py-1 transition cursor-pointer"
+              className="rounded-md px-1.5 sm:px-2 py-1 transition cursor-pointer"
               style={{
                 backgroundColor:
                   searchMode === 'semantic'
@@ -372,7 +372,7 @@ export function ChatView({
         className="flex-1 overflow-y-auto px-4 sm:px-6 py-6"
       >
         {messages.length === 0 ? (
-          <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-8 animate-fade-up">
+          <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center py-4 sm:py-8 animate-fade-up">
             <div
               className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border"
               style={{
@@ -581,7 +581,7 @@ export function ChatView({
 
       {/* Composer */}
       <div
-        className="shrink-0 px-4 sm:px-6 pb-4 pt-2"
+        className="shrink-0 px-3 sm:px-6 pt-2 safe-pb"
         style={{ backgroundColor: 'var(--bg-app)' }}
       >
         <form
@@ -644,7 +644,7 @@ export function ChatView({
         </form>
 
         <div
-          className="mx-auto mt-2 flex max-w-3xl items-center justify-between px-2 text-[10.5px]"
+          className="mx-auto mt-2 hidden sm:flex max-w-3xl items-center justify-between px-2 text-[10.5px]"
           style={{ color: 'var(--text-muted)' }}
         >
           <span>

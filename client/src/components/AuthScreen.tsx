@@ -63,7 +63,7 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
 
   return (
     <div
-      className="relative flex min-h-screen w-full"
+      className="relative flex min-h-dvh w-full overflow-x-hidden"
       style={{ backgroundColor: 'var(--bg-app)', color: 'var(--text-primary)' }}
     >
       {/* Theme toggle floating button */}

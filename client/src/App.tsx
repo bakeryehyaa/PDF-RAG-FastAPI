@@ -451,7 +451,7 @@ export function App() {
   if (authLoading) {
     return (
       <div
-        className="flex min-h-screen items-center justify-center"
+        className="flex min-h-dvh items-center justify-center"
         style={{ backgroundColor: 'var(--bg-app)' }}
       >
         <Loader2
@@ -472,7 +472,7 @@ export function App() {
 
   return (
     <div
-      className="relative flex h-screen overflow-hidden"
+      className="relative flex h-dvh w-full overflow-hidden"
       style={{ backgroundColor: 'var(--bg-app)' }}
       onDragEnter={handleWindowDragEnter}
       onDragOver={handleWindowDragOver}
