@@ -1,6 +1,8 @@
-# DocuChat — Full-Stack AI PDF RAG Chatbot
+# DocuChat — Full-Stack AI PDF RAG Platform
 
 > Upload PDFs, ask questions in plain language, and verify every answer with **clickable page citations**, **inline PDF preview**, and **PostgreSQL hybrid search (`pgvector` + `tsvector` / RRF)**.
+
+*(The repository keeps its original name `PDF-RAG-FastAPI` to preserve Git history from the v1 Python prototype.)*
 
 ![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
@@ -15,7 +17,8 @@
 - **Hybrid RAG Retrieval (RRF):** Combines semantic cosine search (`pgvector` HNSW index) with PostgreSQL full-text keyword search (`tsvector` + GIN index) using **Reciprocal Rank Fusion (`k = 60`)**—with a live **`Hybrid | Semantic`** toggle and match-source badges (`Vector + Keyword`, `Semantic`, `Keyword`).
 - **Verifiable Citations + Inline PDF Preview:** Inline `p.X` pills inside streamed Markdown answers open a slide-in **Source Inspector** showing relevance scores, excerpts, and a **PDF View** tab backed by short-lived signed URLs that jumps straight to the cited page.
 - **Fast Real-Time Streaming:** Server-Sent Events (SSE) powered by **Groq (`openai/gpt-oss-20b`)**, with a working **Stop Generating** button (`AbortController`) and conversation history persistence.
-- **Multi-User Security:** **Supabase Auth** JWT verification middleware on every protected route, **Row Level Security (RLS)** on all tables, and private per-user Storage folders.
+- **Multi-User Security & Rate Limiting:** **Supabase Auth** JWT verification middleware on every protected route, **Row Level Security (RLS)** on all tables, private per-user Storage folders, and sliding-window per-IP rate limiting (`120 req/min` API, `20 msg/min` chat, `10 uploads/hr` PDFs) with `Retry-After` headers.
+- **1-Click Reviewer Demo Mode:** Optional pre-seeded demo account button on the sign-in screen (enabled via `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`) so recruiters can explore sample PDFs immediately without registering.
 - **Polished Responsive UI:** Light & Dark themes, split-screen auth showcase, drag-and-drop PDF upload (including full-window drop overlay), date-grouped chat history, inline two-step delete confirmations, toast notifications, and full mobile support (`dvh`, safe-area insets, no iOS input zoom).
 - **Tested & Maintainable:** Strict TypeScript across client and server, Zod-validated env/request schemas, centralized error handling, and **Vitest + Supertest** unit & API tests.
 
@@ -169,19 +172,34 @@ Open `http://localhost:5173`.
 
 > **Testing on your phone over Wi-Fi:** Vite runs with `host: true` and proxies `/api` to `localhost:4000`, while Express allows private LAN origins when `NODE_ENV=development`—just open the `Network: http://192.168.x.x:5173` URL printed by Vite.
 
+### 5. Optional: 1-Click Showcase Demo Account
+To let reviewers explore without creating an account:
+1. Create a demo user in Supabase Auth (e.g., `demo@example.com`).
+2. Sign in once and upload 1–2 sample text-based PDFs so the workspace is pre-populated.
+3. Add `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` to `client/.env` (or your hosting env). A **"Try demo account"** button automatically appears on the login screen.
+
+---
+
+## Scaling & Production Architecture Notes
+
+This codebase intentionally keeps infrastructure minimal for a portfolio showcase while documenting the clean upgrade path for enterprise scale:
+- **Asynchronous PDF ingestion:** `POST /api/documents` currently extracts, chunks, embeds, and inserts chunks synchronously within one HTTP request (fast and simple for showcase PDFs). For large 200+ page enterprise PDFs in production, move steps 3–6 onto a background job queue (e.g., **BullMQ + Redis**) and stream status updates to the client.
+- **Distributed rate limiting:** The current zero-dependency sliding-window rate limiter ([`rateLimit.ts`](./server/src/middleware/rateLimit.ts)) stores buckets in memory. Behind multiple backend replicas, swap the in-memory `Map` for a shared **Redis** store.
+- **Bundle splitting:** Vite `manualChunks` splits React, Supabase, and Lucide into dedicated cached vendor chunks for faster repeat loads.
+
 ---
 
 ## Tests & Verification
 
 ```bash
 cd server
-npm test          # Vitest unit (chunker) + Supertest API tests
+npm test          # Vitest unit (chunker, rate limiter) + Supertest API & mocked /api/chat SSE tests
 npm run typecheck # Strict TypeScript check
 npm run build     # Compile to dist/
 
 cd ../client
 npm run typecheck # Strict TypeScript check
-npm run build     # Production Vite bundle
+npm run build     # Production Vite bundle (code-split vendor chunks)
 ```
 
 ---
