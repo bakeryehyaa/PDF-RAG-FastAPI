@@ -15,6 +15,12 @@ const envSchema = z.object({
   GROQ_API_KEY: z.string().min(1).optional(),
   GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
 
+  EMBEDDING_PROVIDER: z.enum(['gemini', 'hf']).default('gemini'),
+  EMBEDDING_DIM: z.coerce.number().int().positive().default(384),
+
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
+
   HF_API_TOKEN: z.string().min(1).optional(),
   HF_EMBEDDING_MODEL: z
     .string()
