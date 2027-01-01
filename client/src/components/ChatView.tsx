@@ -32,6 +32,7 @@ import type {
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 interface ChatViewProps {
+  userName?: string | null;
   messages: ChatMessage[];
   selectedDocument: DocumentItem | null;
   readyDocCount: number;
@@ -149,6 +150,7 @@ function AssistantActions({
 }
 
 export function ChatView({
+  userName,
   messages,
   selectedDocument,
   readyDocCount,
@@ -389,8 +391,12 @@ export function ChatView({
               style={{ color: 'var(--text-primary)' }}
             >
               {hasDocuments
-                ? 'What would you like to know?'
-                : 'Upload your first PDF to begin'}
+                ? userName
+                  ? `Hi, ${userName.split(/\s+/)[0]} — what would you like to know?`
+                  : 'What would you like to know?'
+                : userName
+                  ? `Welcome, ${userName.split(/\s+/)[0]} — upload your first PDF`
+                  : 'Upload your first PDF to begin'}
             </h2>
             <p
               className="mt-2 max-w-md text-center text-sm leading-relaxed"

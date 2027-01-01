@@ -11,6 +11,7 @@ import {
   Moon,
   ShieldCheck,
   Sun,
+  User,
   Zap,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -19,14 +20,20 @@ import type { ThemeMode } from '../types';
 interface AuthScreenProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
+  onAuthSuccess?: (message: string) => void;
 }
 
 const DEMO_EMAIL = (import.meta.env.VITE_DEMO_EMAIL as string | undefined)?.trim();
 const DEMO_PASSWORD = (import.meta.env.VITE_DEMO_PASSWORD as string | undefined)?.trim();
 const hasDemoAccount = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
 
-export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
+export function AuthScreen({
+  theme,
+  onToggleTheme,
+  onAuthSuccess,
+}: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -41,11 +48,18 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
     setNotice(null);
     setDemoLoading(true);
     try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: DEMO_EMAIL,
-        password: DEMO_PASSWORD,
-      });
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: DEMO_EMAIL,
+          password: DEMO_PASSWORD,
+        });
       if (signInError) throw signInError;
+      const metaName = (data.user?.user_metadata?.full_name as string | undefined)?.trim();
+      onAuthSuccess?.(
+        metaName
+          ? `Login successful! Welcome, ${metaName}.`
+          : 'Login successful! Exploring demo account.',
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Demo sign-in failed.');
     } finally {
@@ -61,20 +75,42 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
 
     try {
       if (mode === 'login') {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { data, error: signInError } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
         if (signInError) throw signInError;
+        const metaName = (data.user?.user_metadata?.full_name as string | undefined)?.trim();
+        onAuthSuccess?.(
+          metaName
+            ? `Login successful! Welcome back, ${metaName}.`
+            : 'Login successful! Welcome back.',
+        );
       } else {
+        const trimmedName = fullName.trim();
+        if (!trimmedName) {
+          throw new Error('Please enter your full name.');
+        }
+
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: {
+              full_name: trimmedName,
+            },
+          },
         });
         if (signUpError) throw signUpError;
-        if (!data.session) {
+
+        if (data.session) {
+          onAuthSuccess?.(
+            `Registration successful! Welcome, ${trimmedName}.`,
+          );
+        } else {
           setNotice(
-            'Account created! Check your inbox to verify your email address.',
+            'Registration successful! Check your inbox to confirm your email, then sign in.',
           );
         }
       }
@@ -357,6 +393,39 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && (
+              <div>
+                <label
+                  htmlFor="auth-name"
+                  className="mb-1.5 block text-xs font-medium"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Full name
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+                    style={{ color: 'var(--text-muted)' }}
+                  />
+                  <input
+                    id="auth-name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm transition focus:outline-none focus:ring-2"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-primary)',
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="auth-email"

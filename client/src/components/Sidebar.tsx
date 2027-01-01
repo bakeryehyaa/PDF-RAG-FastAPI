@@ -29,6 +29,7 @@ import {
 import type { ConversationItem, DocumentItem, ThemeMode } from '../types';
 
 interface SidebarProps {
+  userName?: string | null;
   userEmail: string;
   documents: DocumentItem[];
   conversations: ConversationItem[];
@@ -49,6 +50,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  userName,
   userEmail,
   documents,
   conversations,
@@ -582,15 +584,26 @@ export function Sidebar({
               color: 'var(--accent)',
             }}
           >
-            {getInitials(userEmail)}
+            {getInitials(userName || userEmail)}
           </div>
-          <p
-            className="truncate text-xs font-medium"
-            style={{ color: 'var(--text-primary)' }}
-            title={userEmail}
-          >
-            {userEmail}
-          </p>
+          <div className="min-w-0">
+            <p
+              className="truncate text-xs font-medium leading-tight"
+              style={{ color: 'var(--text-primary)' }}
+              title={userName || userEmail}
+            >
+              {userName || userEmail}
+            </p>
+            {userName && (
+              <p
+                className="truncate text-[10.5px] leading-tight mt-0.5"
+                style={{ color: 'var(--text-muted)' }}
+                title={userEmail}
+              >
+                {userEmail}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">

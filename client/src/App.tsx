@@ -463,9 +463,18 @@ export function App() {
   }
 
   if (!session) {
-    return <AuthScreen theme={theme} onToggleTheme={toggleTheme} />;
+    return (
+      <AuthScreen
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onAuthSuccess={(message) => addToast('success', message)}
+      />
+    );
   }
 
+  const userName =
+    (session.user.user_metadata?.full_name as string | undefined)?.trim() ||
+    null;
   const selectedDocument =
     documents.find((d) => d.id === selectedDocumentId) ?? null;
   const readyDocCount = documents.filter((d) => d.status === 'ready').length;
@@ -489,6 +498,7 @@ export function App() {
       />
 
       <Sidebar
+        userName={userName}
         userEmail={session.user.email ?? 'Signed in'}
         documents={documents}
         conversations={conversations}
@@ -510,6 +520,7 @@ export function App() {
 
       <main className="flex flex-1 min-w-0">
         <ChatView
+          userName={userName}
           messages={messages}
           selectedDocument={selectedDocument}
           readyDocCount={readyDocCount}
