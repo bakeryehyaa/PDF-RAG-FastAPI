@@ -23,10 +23,9 @@
 
 ## Preview
 
-<!-- Replace with your own screenshots or a 20s GIF once ready! -->
 | Auth Screen (Split Layout) | Chat + Citations + PDF Preview | Light Mode / Mobile |
 | :---: | :---: | :---: |
-| *Add screenshot* | *Add screenshot* | *Add screenshot* |
+| ![Auth Screen](./docs/screenshots/auth.png) | ![Chat and PDF Preview](./docs/screenshots/chat-pdf-preview.png) | ![Light Mode and Mobile](./docs/screenshots/mobile-light.png) |
 
 ---
 
@@ -189,5 +188,5 @@ npm run build     # Production Vite bundle
 
 ## Author
 
-**Yehya Baker** — Software Engineering / Full-Stack & AI Systems
+**MohamadBaker Yehya** — Software Engineering / Full-Stack & AI Systems
 - GitHub: [@bakeryehyaa](https://github.com/bakeryehyaa)
