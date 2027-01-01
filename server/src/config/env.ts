@@ -13,7 +13,7 @@ const envSchema = z.object({
   SUPABASE_STORAGE_BUCKET: z.string().default('pdfs'),
 
   GROQ_API_KEY: z.string().min(1).optional(),
-  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
 
   EMBEDDING_PROVIDER: z.enum(['gemini', 'hf']).default('gemini'),
   EMBEDDING_DIM: z.coerce.number().int().positive().default(384),
