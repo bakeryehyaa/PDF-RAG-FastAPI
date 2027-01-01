@@ -6,10 +6,25 @@ import type {
   SearchMode,
 } from '../types';
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(
-  /\/$/,
-  '',
-) || 'http://localhost:4000';
+function resolveApiUrl(): string {
+  const configured = (import.meta.env.VITE_API_URL as string | undefined)
+    ?.trim()
+    .replace(/\/$/, '');
+
+  // In local dev, route localhost API calls through Vite's /api proxy so
+  // mobile devices on the same Wi-Fi work without LAN IP or CORS issues.
+  if (import.meta.env.DEV) {
+    const isLocalhost =
+      !configured ||
+      configured.includes('://localhost') ||
+      configured.includes('://127.0.0.1');
+    if (isLocalhost) return '';
+  }
+
+  return configured || 'http://localhost:4000';
+}
+
+const API_URL = resolveApiUrl();
 
 async function apiRequest<T>(
   path: string,
