@@ -75,7 +75,11 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
         .single();
 
       if (createError || !created) {
-        throw new AppError('Failed to create conversation.', 500);
+        console.error('[chat] Failed to create conversation:', createError);
+        throw new AppError(
+          `Failed to create conversation: ${createError?.message ?? 'unknown error'}`,
+          500,
+        );
       }
       conversationId = created.id;
     } else {
@@ -108,13 +112,18 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
       }));
 
     // 3. Save user message
-    await supabase.from('messages').insert({
+    const { error: userMsgError } = await supabase.from('messages').insert({
       conversation_id: conversationId,
       user_id: userId,
       role: 'user',
       content: question,
       citations: [],
     });
+
+    if (userMsgError) {
+      console.error('[chat] Failed to save user message:', userMsgError);
+      throw new AppError(`Failed to save message: ${userMsgError.message}`, 500);
+    }
 
     // 4. Embed query & search pgvector via RPC
     const queryEmbedding = await generateQueryEmbedding(question);
