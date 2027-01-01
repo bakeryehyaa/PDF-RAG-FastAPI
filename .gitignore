@@ -1,6 +1,28 @@
-venv/
-data/
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+client/.env.local
+
+# Logs & OS
+*.log
+.DS_Store
+
+# Legacy Python
 __pycache__/
 *.pyc
-.DS_Store
-.ipynb_checkpoints/
+venv/
+.venv/
+data/
