@@ -85,19 +85,14 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
         )}
       </button>
 
-      {/* Left architectural showcase (desktop) */}
+      {/* Left flat editorial panel (desktop) */}
       <div
-        className="relative hidden lg:flex lg:w-[52%] flex-col justify-between overflow-hidden border-r p-12 bg-dot-grid"
+        className="relative hidden lg:flex lg:w-[50%] flex-col justify-between border-r p-12"
         style={{
           backgroundColor: 'var(--bg-sidebar)',
           borderColor: 'var(--border-subtle)',
         }}
       >
-        {/* Soft ambient radial glow */}
-        <div
-          className="pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full blur-3xl opacity-25"
-          style={{ backgroundColor: 'var(--accent)' }}
-        />
 
         {/* Brand mark */}
         <div className="relative flex items-center gap-3">
@@ -122,9 +117,7 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
         {/* Center hero + live RAG preview card */}
         <div className="relative max-w-lg my-auto py-8">
           <h2 className="text-3xl font-semibold tracking-tight leading-[1.2] mb-4">
-            Turn dense PDFs into
-            <br />
-            <span style={{ color: 'var(--accent)' }}>verifiable answers.</span>
+            Ask questions across your PDFs and verify every source.
           </h2>
           <p
             className="text-sm leading-relaxed mb-8"

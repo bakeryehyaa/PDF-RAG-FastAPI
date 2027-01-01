@@ -20,11 +20,10 @@
     <script>
       try {
         const stored = localStorage.getItem('docuchat-theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'dark');
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'light';
         document.documentElement.dataset.theme = theme;
       } catch {
-        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.theme = 'light';
       }
     </script>
   </head>

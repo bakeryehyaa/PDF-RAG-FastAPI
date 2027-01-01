@@ -1,87 +1,90 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   DocuChat Design System — Semantic Light & Dark Tokens
-   Enterprise-grade neutral palette with precision cobalt accent
+   DocuChat Design System — Restrained Neutral Palette (Light & Dark)
+   Inspired by real developer & enterprise tools (GitHub, Linear, Stripe Docs)
    ============================================================================ */
 
 :root,
-[data-theme="dark"] {
-  --bg-app: #0b0c0f;
-  --bg-sidebar: #101116;
-  --bg-surface: #15171d;
-  --bg-elevated: #1c1f27;
-  --bg-hover: #21242e;
-  --bg-input: #14161c;
-  --bg-overlay: rgba(5, 6, 9, 0.72);
-
-  --border-subtle: #22252f;
-  --border-default: #2c303c;
-  --border-strong: #3c4252;
-
-  --text-primary: #f2f4f8;
-  --text-secondary: #a4a9b8;
-  --text-muted: #6f7587;
-
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(59, 130, 246, 0.14);
-  --accent-border: rgba(59, 130, 246, 0.36);
-
-  --success: #10b981;
-  --success-soft: rgba(16, 185, 129, 0.12);
-  --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.12);
-  --danger: #f43f5e;
-  --danger-soft: rgba(244, 63, 94, 0.12);
-
-  --user-bubble: #2563eb;
-  --user-bubble-text: #ffffff;
-  --code-bg: #0d0f14;
-  --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.75);
-  --shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
-
-  color-scheme: dark;
-}
-
 [data-theme="light"] {
-  --bg-app: #f7f8fa;
+  --bg-app: #f8f9fa;
   --bg-sidebar: #ffffff;
   --bg-surface: #ffffff;
-  --bg-elevated: #f2f4f7;
-  --bg-hover: #eceff4;
+  --bg-elevated: #f3f4f6;
+  --bg-hover: #eceef1;
   --bg-input: #ffffff;
-  --bg-overlay: rgba(15, 23, 42, 0.38);
+  --bg-overlay: rgba(17, 24, 39, 0.36);
 
-  --border-subtle: #e5e8ee;
-  --border-default: #d6dbe4;
-  --border-strong: #bcc4d2;
+  --border-subtle: #e5e7eb;
+  --border-default: #d1d5db;
+  --border-strong: #9ca3af;
 
   --text-primary: #111827;
   --text-secondary: #4b5563;
-  --text-muted: #7c8596;
+  --text-muted: #6b7280;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
+  /* Monochrome primary actions — calm, real, zero neon */
+  --accent: #18181b;
+  --accent-hover: #27272a;
   --accent-contrast: #ffffff;
-  --accent-soft: rgba(37, 99, 235, 0.09);
-  --accent-border: rgba(37, 99, 235, 0.28);
+  --accent-soft: #f4f4f5;
+  --accent-border: #d4d4d8;
 
-  --success: #059669;
-  --success-soft: rgba(5, 150, 105, 0.1);
-  --warning: #d97706;
-  --warning-soft: rgba(217, 119, 6, 0.1);
-  --danger: #e11d48;
-  --danger-soft: rgba(225, 29, 72, 0.09);
+  /* Status colors kept subtle and functional */
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
 
-  --user-bubble: #1e293b;
+  --user-bubble: #18181b;
   --user-bubble-text: #ffffff;
-  --code-bg: #f1f5f9;
-  --shadow-card: 0 20px 50px -28px rgba(15, 23, 42, 0.18);
-  --shadow-pop: 0 12px 32px -12px rgba(15, 23, 42, 0.16);
+  --code-bg: #f4f4f5;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.08);
 
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0f0f11;
+  --bg-sidebar: #141417;
+  --bg-surface: #18181b;
+  --bg-elevated: #1f1f23;
+  --bg-hover: #27272c;
+  --bg-input: #141417;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
+
+  --border-subtle: #26262b;
+  --border-default: #323238;
+  --border-strong: #45454d;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Monochrome primary actions */
+  --accent: #f4f4f5;
+  --accent-hover: #e4e4e7;
+  --accent-contrast: #09090b;
+  --accent-soft: #27272a;
+  --accent-border: #3f3f46;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.08);
+  --warning: #facc15;
+  --warning-soft: rgba(250, 204, 21, 0.08);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.08);
+
+  --user-bubble: #27272a;
+  --user-bubble-text: #f4f4f5;
+  --code-bg: #111113;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
 }
 
 @layer base {
@@ -160,12 +163,6 @@
 .overflow-y-auto,
 .overflow-x-auto {
   -webkit-overflow-scrolling: touch;
-}
-
-/* Subtle architectural grid for auth showcase & empty state */
-.bg-dot-grid {
-  background-image: radial-gradient(var(--border-default) 1px, transparent 1px);
-  background-size: 22px 22px;
 }
 
 /* Refined thin scrollbars */

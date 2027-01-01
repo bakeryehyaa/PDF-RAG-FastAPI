@@ -41,7 +41,7 @@ function getInitialTheme(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return 'dark';
+  return 'light';
 }
 
 export function App() {
