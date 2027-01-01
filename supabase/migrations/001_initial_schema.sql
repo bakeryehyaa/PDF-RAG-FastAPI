@@ -240,3 +240,22 @@ create policy "Users can delete their own PDFs"
         bucket_id = 'pdfs'
         and (storage.foldername(name))[1] = auth.uid()::text
     );
+
+-- ----------------------------------------------------------------------------
+-- 9. Explicit Role Grants (ensures service_role & authenticated access)
+-- ----------------------------------------------------------------------------
+grant usage on schema public to authenticated, service_role;
+
+grant all on table public.documents to service_role;
+grant all on table public.document_chunks to service_role;
+grant all on table public.conversations to service_role;
+grant all on table public.messages to service_role;
+
+grant select, insert, update, delete on table public.documents to authenticated;
+grant select, insert, delete on table public.document_chunks to authenticated;
+grant select, insert, update, delete on table public.conversations to authenticated;
+grant select, insert, delete on table public.messages to authenticated;
+
+grant execute on function public.match_document_chunks(
+    vector(384), uuid, uuid, integer, double precision
+) to authenticated, service_role;
