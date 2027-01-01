@@ -20,6 +20,9 @@ export interface TextChunk {
   content: string;
 }
 
+export type SearchMode = 'hybrid' | 'semantic';
+export type MatchSource = 'both' | 'semantic' | 'keyword';
+
 export interface MatchedChunk {
   id: string;
   document_id: string;
@@ -28,6 +31,9 @@ export interface MatchedChunk {
   chunk_index: number;
   content: string;
   similarity: number;
+  keyword_score?: number;
+  rrf_score?: number;
+  match_source?: MatchSource;
 }
 
 export interface Citation {
@@ -36,6 +42,7 @@ export interface Citation {
   pageNumber: number;
   similarity: number;
   excerpt: string;
+  matchSource?: MatchSource;
 }
 
 export interface DocumentRecord {

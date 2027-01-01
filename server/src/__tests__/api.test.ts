@@ -22,13 +22,17 @@ describe('Express API', () => {
   });
 
   it('rejects unauthenticated requests to protected routes with 401', async () => {
-    const [docsRes, convosRes, chatRes] = await Promise.all([
+    const [docsRes, docUrlRes, convosRes, chatRes] = await Promise.all([
       request(app).get('/api/documents'),
+      request(app).get('/api/documents/00000000-0000-0000-0000-000000000001/url'),
       request(app).get('/api/conversations'),
-      request(app).post('/api/chat').send({ question: 'Hello?' }),
+      request(app)
+        .post('/api/chat')
+        .send({ question: 'Hello?', searchMode: 'hybrid' }),
     ]);
 
     expect(docsRes.status).toBe(401);
+    expect(docUrlRes.status).toBe(401);
     expect(convosRes.status).toBe(401);
     expect(chatRes.status).toBe(401);
   });

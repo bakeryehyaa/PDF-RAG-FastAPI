@@ -10,6 +10,7 @@ import type {
   AuthenticatedRequest,
   Citation,
   MatchedChunk,
+  SearchMode,
 } from '../types/index.js';
 
 export const chatRouter = Router();
@@ -18,6 +19,7 @@ const chatRequestSchema = z.object({
   question: z.string().trim().min(1, 'Question cannot be empty.').max(2000),
   conversationId: z.string().uuid().optional(),
   documentId: z.string().uuid().nullable().optional(),
+  searchMode: z.enum(['hybrid', 'semantic']).default('hybrid'),
 });
 
 function writeSseEvent(res: Response, event: string, data: unknown): void {
@@ -34,6 +36,7 @@ function toCitations(chunks: MatchedChunk[]): Citation[] {
       chunk.content.length > 220
         ? `${chunk.content.slice(0, 220).trim()}...`
         : chunk.content,
+    matchSource: chunk.match_source ?? 'semantic',
   }));
 }
 
@@ -52,7 +55,7 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
     return;
   }
 
-  const { question, documentId } = parsed.data;
+  const { question, documentId, searchMode } = parsed.data;
   const userId = req.user!.id;
   const supabase = getSupabaseAdmin();
 
@@ -125,18 +128,46 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
       throw new AppError(`Failed to save message: ${userMsgError.message}`, 500);
     }
 
-    // 4. Embed query & search pgvector via RPC
+    // 4. Embed query & retrieve chunks (Hybrid RRF or pure Semantic pgvector)
     const queryEmbedding = await generateQueryEmbedding(question);
-    const { data: matched, error: rpcError } = await supabase.rpc(
-      'match_document_chunks',
-      {
+    let effectiveSearchMode: SearchMode = searchMode;
+    let matched: MatchedChunk[] | null = null;
+    let rpcError: { message: string } | null = null;
+
+    if (searchMode === 'hybrid') {
+      const hybridRes = await supabase.rpc('match_document_chunks_hybrid', {
+        query_text: question,
+        query_embedding: queryEmbedding,
+        match_user_id: userId,
+        match_document_id: documentId ?? null,
+        match_count: env.TOP_K_CHUNKS,
+      });
+
+      if (
+        hybridRes.error &&
+        hybridRes.error.message.includes('match_document_chunks_hybrid')
+      ) {
+        console.warn(
+          '[chat] Hybrid RPC not installed yet — falling back to semantic search. Run supabase/migrations/002_hybrid_search.sql to enable hybrid RRF search.',
+        );
+        effectiveSearchMode = 'semantic';
+      } else {
+        matched = (hybridRes.data ?? null) as MatchedChunk[] | null;
+        rpcError = hybridRes.error;
+      }
+    }
+
+    if (effectiveSearchMode === 'semantic') {
+      const semanticRes = await supabase.rpc('match_document_chunks', {
         query_embedding: queryEmbedding,
         match_user_id: userId,
         match_document_id: documentId ?? null,
         match_count: env.TOP_K_CHUNKS,
         similarity_threshold: env.SIMILARITY_THRESHOLD,
-      },
-    );
+      });
+      matched = (semanticRes.data ?? null) as MatchedChunk[] | null;
+      rpcError = semanticRes.error;
+    }
 
     if (rpcError) {
       throw new AppError(`Vector search failed: ${rpcError.message}`, 500);
@@ -151,7 +182,11 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
 
-    writeSseEvent(res, 'meta', { conversationId, citations });
+    writeSseEvent(res, 'meta', {
+      conversationId,
+      citations,
+      searchMode: effectiveSearchMode,
+    });
 
     let fullAnswer = '';
     try {
@@ -190,6 +225,7 @@ chatRouter.post('/', async (req: AuthenticatedRequest, res: Response, next) => {
       conversationId,
       messageId: savedMessage?.id ?? null,
       citations,
+      searchMode: effectiveSearchMode,
     });
     res.end();
   } catch (err) {

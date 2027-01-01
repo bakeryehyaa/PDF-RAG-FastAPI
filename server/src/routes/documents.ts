@@ -178,6 +178,47 @@ documentsRouter.post(
   },
 );
 
+// GET /api/documents/:id/url — generate a short-lived signed URL for inline PDF preview
+documentsRouter.get('/:id/url', async (req: AuthenticatedRequest, res: Response, next) => {
+  try {
+    const supabase = getSupabaseAdmin();
+    const userId = req.user!.id;
+    const documentId = req.params.id;
+
+    const { data: doc, error: fetchError } = await supabase
+      .from('documents')
+      .select('id, title, file_name, storage_path')
+      .eq('id', documentId)
+      .eq('user_id', userId)
+      .single();
+
+    if (fetchError || !doc) {
+      throw new AppError('Document not found.', 404);
+    }
+
+    const { data: signed, error: signError } = await supabase.storage
+      .from(env.SUPABASE_STORAGE_BUCKET)
+      .createSignedUrl(doc.storage_path, 3600);
+
+    if (signError || !signed?.signedUrl) {
+      throw new AppError(
+        `Failed to create signed URL: ${signError?.message ?? 'unknown error'}`,
+        500,
+      );
+    }
+
+    res.json({
+      id: doc.id,
+      title: doc.title,
+      fileName: doc.file_name,
+      url: signed.signedUrl,
+      expiresInSeconds: 3600,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // DELETE /api/documents/:id — delete DB record (cascades chunks) + Storage object
 documentsRouter.delete('/:id', async (req: AuthenticatedRequest, res: Response, next) => {
   try {
