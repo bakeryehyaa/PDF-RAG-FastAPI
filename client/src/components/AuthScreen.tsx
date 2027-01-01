@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
+  ArrowRight,
   BookOpen,
   Eye,
   EyeOff,
@@ -20,14 +21,37 @@ interface AuthScreenProps {
   onToggleTheme: () => void;
 }
 
+const DEMO_EMAIL = (import.meta.env.VITE_DEMO_EMAIL as string | undefined)?.trim();
+const DEMO_PASSWORD = (import.meta.env.VITE_DEMO_PASSWORD as string | undefined)?.trim();
+const hasDemoAccount = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
+
 export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  async function handleDemoSignIn() {
+    if (!DEMO_EMAIL || !DEMO_PASSWORD) return;
+    setError(null);
+    setNotice(null);
+    setDemoLoading(true);
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+      });
+      if (signInError) throw signInError;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo sign-in failed.');
+    } finally {
+      setDemoLoading(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -447,7 +471,7 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
 
             <button
               type="submit"
-              disabled={loading || !isSupabaseConfigured}
+              disabled={loading || demoLoading || !isSupabaseConfigured}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               style={{
                 backgroundColor: 'var(--accent)',
@@ -458,6 +482,46 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
               {mode === 'login' ? 'Sign in to workspace' : 'Create free account'}
             </button>
           </form>
+
+          {hasDemoAccount && isSupabaseConfigured && (
+            <div className="mt-5">
+              <div className="relative mb-4 flex items-center">
+                <div
+                  className="flex-1 border-t"
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                />
+                <span
+                  className="mx-3 text-[11px]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  or explore instantly
+                </span>
+                <div
+                  className="flex-1 border-t"
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                />
+              </div>
+
+              <button
+                type="button"
+                disabled={loading || demoLoading}
+                onClick={handleDemoSignIn}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {demoLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-4 w-4" />
+                )}
+                Try demo account
+              </button>
+            </div>
+          )}
 
           <p
             className="mt-6 text-center text-[11px]"
