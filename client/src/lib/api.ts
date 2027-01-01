@@ -3,6 +3,7 @@ import type {
   Citation,
   ConversationItem,
   DocumentItem,
+  SearchMode,
 } from '../types';
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(
@@ -67,6 +68,16 @@ export async function uploadDocument(
   return data.document;
 }
 
+export async function fetchDocumentSignedUrl(
+  token: string,
+  id: string,
+): Promise<{ id: string; title: string; fileName: string; url: string }> {
+  return apiRequest<{ id: string; title: string; fileName: string; url: string }>(
+    `/api/documents/${id}/url`,
+    token,
+  );
+}
+
 export async function deleteDocument(token: string, id: string): Promise<void> {
   await apiRequest<{ deleted: boolean }>(`/api/documents/${id}`, token, {
     method: 'DELETE',
@@ -104,12 +115,17 @@ export async function deleteConversation(
 }
 
 export interface StreamChatCallbacks {
-  onMeta: (payload: { conversationId: string; citations: Citation[] }) => void;
+  onMeta: (payload: {
+    conversationId: string;
+    citations: Citation[];
+    searchMode?: SearchMode;
+  }) => void;
   onToken: (token: string) => void;
   onDone: (payload: {
     conversationId: string;
     messageId: string | null;
     citations: Citation[];
+    searchMode?: SearchMode;
   }) => void;
   onError: (message: string) => void;
 }
@@ -120,6 +136,7 @@ export async function streamChat(
     question: string;
     conversationId?: string;
     documentId?: string | null;
+    searchMode?: SearchMode;
   },
   callbacks: StreamChatCallbacks,
   signal?: AbortSignal,

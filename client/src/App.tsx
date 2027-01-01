@@ -29,6 +29,7 @@ import type {
   Citation,
   ConversationItem,
   DocumentItem,
+  SearchMode,
   ThemeMode,
   ToastItem,
 } from './types';
@@ -60,6 +61,7 @@ export function App() {
 
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [searchMode, setSearchMode] = useState<SearchMode>('hybrid');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [windowDragActive, setWindowDragActive] = useState(false);
 
@@ -338,6 +340,7 @@ export function App() {
           question,
           conversationId: activeConversationId ?? undefined,
           documentId: selectedDocumentId,
+          searchMode,
         },
         {
           onMeta: ({ conversationId, citations }) => {
@@ -515,6 +518,8 @@ export function App() {
           latestCitationCount={
             inspectedCitations.length || latestCitations.length
           }
+          searchMode={searchMode}
+          onChangeSearchMode={setSearchMode}
           onSend={handleSendMessage}
           onStop={handleStopGeneration}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -525,10 +530,13 @@ export function App() {
 
         <SourceInspector
           open={inspectorOpen}
+          accessToken={session.access_token}
           citations={
             inspectedCitations.length > 0 ? inspectedCitations : latestCitations
           }
           highlightedPage={highlightedPage}
+          fallbackDocumentId={selectedDocument?.id ?? null}
+          fallbackDocumentTitle={selectedDocument?.title ?? null}
           onClose={() => setInspectorOpen(false)}
         />
       </main>

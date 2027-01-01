@@ -1,9 +1,13 @@
+export type SearchMode = 'hybrid' | 'semantic';
+export type MatchSource = 'both' | 'semantic' | 'keyword';
+
 export interface Citation {
   documentId: string;
   documentTitle: string;
   pageNumber: number;
   similarity: number;
   excerpt: string;
+  matchSource?: MatchSource;
 }
 
 export interface DocumentItem {

@@ -23,7 +23,12 @@ import {
   Upload,
 } from 'lucide-react';
 import { formatTime } from '../lib/utils';
-import type { ChatMessage, Citation, DocumentItem } from '../types';
+import type {
+  ChatMessage,
+  Citation,
+  DocumentItem,
+  SearchMode,
+} from '../types';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 interface ChatViewProps {
@@ -33,6 +38,8 @@ interface ChatViewProps {
   sending: boolean;
   inspectorOpen: boolean;
   latestCitationCount: number;
+  searchMode: SearchMode;
+  onChangeSearchMode: (mode: SearchMode) => void;
   onSend: (question: string) => void;
   onStop: () => void;
   onOpenMobileMenu: () => void;
@@ -148,6 +155,8 @@ export function ChatView({
   sending,
   inspectorOpen,
   latestCitationCount,
+  searchMode,
+  onChangeSearchMode,
   onSend,
   onStop,
   onOpenMobileMenu,
@@ -273,39 +282,87 @@ export function ChatView({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleInspector}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer"
-          style={{
-            backgroundColor: inspectorOpen
-              ? 'var(--accent-soft)'
-              : 'var(--bg-surface)',
-            borderColor: inspectorOpen
-              ? 'var(--accent-border)'
-              : 'var(--border-subtle)',
-            color: inspectorOpen ? 'var(--accent)' : 'var(--text-secondary)',
-          }}
-          aria-label="Toggle source citations panel"
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Sources</span>
-          {latestCitationCount > 0 && (
-            <span
-              className="rounded-full px-1.5 py-0 text-[10.5px] font-semibold"
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Hybrid vs Semantic search mode toggle */}
+          <div
+            className="hidden sm:grid grid-cols-2 rounded-lg border p-0.5 text-[11px] font-medium"
+            style={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-subtle)',
+            }}
+            role="group"
+            aria-label="Retrieval mode"
+          >
+            <button
+              type="button"
+              onClick={() => onChangeSearchMode('hybrid')}
+              title="Hybrid search: pgvector cosine + PostgreSQL full-text search (RRF)"
+              className="rounded-md px-2 py-1 transition cursor-pointer"
               style={{
-                backgroundColor: inspectorOpen
-                  ? 'var(--accent)'
-                  : 'var(--bg-elevated)',
-                color: inspectorOpen
-                  ? 'var(--accent-contrast)'
-                  : 'var(--text-secondary)',
+                backgroundColor:
+                  searchMode === 'hybrid' ? 'var(--bg-surface)' : 'transparent',
+                color:
+                  searchMode === 'hybrid'
+                    ? 'var(--accent)'
+                    : 'var(--text-muted)',
               }}
             >
-              {latestCitationCount}
-            </span>
-          )}
-        </button>
+              Hybrid
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSearchMode('semantic')}
+              title="Semantic search: pgvector cosine similarity only"
+              className="rounded-md px-2 py-1 transition cursor-pointer"
+              style={{
+                backgroundColor:
+                  searchMode === 'semantic'
+                    ? 'var(--bg-surface)'
+                    : 'transparent',
+                color:
+                  searchMode === 'semantic'
+                    ? 'var(--accent)'
+                    : 'var(--text-muted)',
+              }}
+            >
+              Semantic
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleInspector}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition cursor-pointer"
+            style={{
+              backgroundColor: inspectorOpen
+                ? 'var(--accent-soft)'
+                : 'var(--bg-surface)',
+              borderColor: inspectorOpen
+                ? 'var(--accent-border)'
+                : 'var(--border-subtle)',
+              color: inspectorOpen ? 'var(--accent)' : 'var(--text-secondary)',
+            }}
+            aria-label="Toggle source citations panel"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sources</span>
+            {latestCitationCount > 0 && (
+              <span
+                className="rounded-full px-1.5 py-0 text-[10.5px] font-semibold"
+                style={{
+                  backgroundColor: inspectorOpen
+                    ? 'var(--accent)'
+                    : 'var(--bg-elevated)',
+                  color: inspectorOpen
+                    ? 'var(--accent-contrast)'
+                    : 'var(--text-secondary)',
+                }}
+              >
+                {latestCitationCount}
+              </span>
+            )}
+          </button>
+        </div>
       </header>
 
       {/* Scrollable Feed */}
