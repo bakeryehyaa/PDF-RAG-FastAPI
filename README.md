@@ -4,12 +4,15 @@
 
 *(The repository keeps its original name `PDF-RAG-FastAPI` to preserve Git history from the v1 Python prototype.)*
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-rag--chatbot.bakeryehya.tech-18181B?logo=vercel&logoColor=white)](https://rag-chatbot.bakeryehya.tech)
 [![CI](https://github.com/bakeryehyaa/PDF-RAG-FastAPI/actions/workflows/ci.yml/badge.svg)](https://github.com/bakeryehyaa/PDF-RAG-FastAPI/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=node.js&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector%20%2B%20FTS-4169E1?logo=postgresql&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-Vitest%20%2B%20Supertest-6E9F18?logo=vitest&logoColor=white)
+
+**[Try the Live App → rag-chatbot.bakeryehya.tech](https://rag-chatbot.bakeryehya.tech)** *(click **Try demo account** on the sign-in screen to explore pre-indexed PDFs instantly, or register with your name to upload your own).*
 
 ---
 
@@ -18,7 +21,7 @@
 - **Hybrid RAG Retrieval (RRF):** Combines semantic cosine search (`pgvector` HNSW index) with PostgreSQL full-text keyword search (`tsvector` + GIN index) using **Reciprocal Rank Fusion (`k = 60`)**—with a live **`Hybrid | Semantic`** toggle and match-source badges (`Vector + Keyword`, `Semantic`, `Keyword`).
 - **Verifiable Citations + Inline PDF Preview:** Inline `p.X` pills inside streamed Markdown answers open a slide-in **Source Inspector** showing relevance scores, excerpts, and a **PDF View** tab backed by short-lived signed URLs that jumps straight to the cited page.
 - **Fast Real-Time Streaming:** Server-Sent Events (SSE) powered by **Groq (`openai/gpt-oss-20b`)**, with a working **Stop Generating** button (`AbortController`) and conversation history persistence.
-- **Multi-User Security & Rate Limiting:** **Supabase Auth** JWT verification middleware on every protected route, **Row Level Security (RLS)** on all tables, private per-user Storage folders, and sliding-window per-IP rate limiting (`120 req/min` API, `20 msg/min` chat, `10 uploads/hr` PDFs) with `Retry-After` headers.
+- **Multi-User Security & Rate Limiting:** **Supabase Auth** (full-name signup metadata, JWT verification middleware on every protected route, auth success toasts), **Row Level Security (RLS)** on all tables, private per-user Storage folders, and sliding-window per-IP rate limiting (`120 req/min` API, `20 msg/min` chat, `10 uploads/hr` PDFs) with `Retry-After` headers.
 - **1-Click Reviewer Demo Mode:** Optional pre-seeded demo account button on the sign-in screen (enabled via `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`) so recruiters can explore sample PDFs immediately without registering.
 - **Polished Responsive UI:** Light & Dark themes, split-screen auth showcase, drag-and-drop PDF upload (including full-window drop overlay), date-grouped chat history, inline two-step delete confirmations, toast notifications, and full mobile support (`dvh`, safe-area insets, no iOS input zoom).
 - **Tested & Maintainable:** Strict TypeScript across client and server, Zod-validated env/request schemas, centralized error handling, and **Vitest + Supertest** unit & API tests.
@@ -181,6 +184,16 @@ To let reviewers explore without creating an account:
 
 ---
 
+## Deployment
+
+| Layer | Platform | URL / Notes |
+|---|---|---|
+| **Frontend (`client/`)** | **Vercel** | [rag-chatbot.bakeryehya.tech](https://rag-chatbot.bakeryehya.tech) (custom domain, auto-deploys from `main`) |
+| **Backend (`server/`)** | **Render** | `https://pdf-rag-fastapi.onrender.com` (health check: [`/api/health`](https://pdf-rag-fastapi.onrender.com/api/health)) |
+| **Database / Auth / Storage** | **Supabase** | Managed PostgreSQL (`pgvector` + `tsvector`), Auth, and private `pdfs` bucket |
+
+---
+
 ## Scaling & Production Architecture Notes
 
 This codebase intentionally keeps infrastructure minimal for a portfolio showcase while documenting the clean upgrade path for enterprise scale:
@@ -208,4 +221,5 @@ npm run build     # Production Vite bundle (code-split vendor chunks)
 ## Author
 
 **MohamadBaker Yehya** — Software Engineering / Full-Stack & AI Systems
+- Live App: [rag-chatbot.bakeryehya.tech](https://rag-chatbot.bakeryehya.tech)
 - GitHub: [@bakeryehyaa](https://github.com/bakeryehyaa)
