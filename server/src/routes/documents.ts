@@ -51,7 +51,11 @@ documentsRouter.get('/', async (req: AuthenticatedRequest, res: Response, next) 
   }
 });
 
-// POST /api/documents — upload PDF, extract text per page, chunk, embed, store in pgvector
+/**
+ * POST /api/documents — upload PDF, extract text per page, chunk, embed, and store in pgvector.
+ * Note: Indexing runs synchronously inside this request for simplicity on showcase-sized PDFs.
+ * For large enterprise PDFs in production, offload steps 3–6 to a background queue (e.g., BullMQ/Redis).
+ */
 documentsRouter.post(
   '/',
   upload.single('file'),
